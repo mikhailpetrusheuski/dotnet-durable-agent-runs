@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DurableAgentRuns/DurableAgentRuns.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DurableAgentRuns.Tests/DurableAgentRuns.Tests.csproj" />
+  </Folder>
+</Solution>
