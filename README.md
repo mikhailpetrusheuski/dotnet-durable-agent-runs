@@ -6,6 +6,8 @@ A small .NET 10 sample that runs an LLM call as a Temporal activity inside a dur
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
 [![Stars](https://img.shields.io/github/stars/mikhailpetrusheuski/dotnet-durable-agent-runs?style=social)](https://github.com/mikhailpetrusheuski/dotnet-durable-agent-runs/stargazers)
 
+Read the write-up: [Temporal Makes .NET Agent Runs Survive Process Restarts](https://medium.com/@mikhail.petrusheuski/temporal-makes-net-agent-runs-survive-process-restarts-880fa1acdb64).
+
 ## What the tests check
 
 The tests run against a local Temporal server, which the SDK downloads on first use, with a scripted `IChatClient` that counts calls.
