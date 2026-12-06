@@ -15,9 +15,13 @@ The tests run against a local Temporal server, which the SDK downloads on first 
 | Test | Result |
 | --- | --- |
 | Completed model call, then worker restart | The model is called once; the workflow continues from history |
-| Worker stops during a model call | The call runs again after the attempt timeout: two calls, so two charges on a real provider |
+| Worker shuts down during a model call | The worker reports the failure and the call is retried: two calls, so two charges on a real provider |
 | Prompt rejected | `NonRetryableErrorTypes` matches the class name `PromptRejectedException`; one call |
 | Two transient failures | Retried; three calls, then success |
+| Write commits, no result is ever reported, store keyed by operation ID | The attempt times out and runs again: two attempts, one effect |
+| Same, with the key removed (control) | Two attempts, two effects |
+
+The last two use a file-backed change log, so each worker has its own store object over the same files. It stands in for a durable destination and is not a database. The first worker stops polling while its activity stays stuck; no process is killed.
 
 ## Files
 
@@ -26,7 +30,7 @@ The tests run against a local Temporal server, which the SDK downloads on first 
 | `src/DurableAgentRuns/RepositoryAgentWorkflow.cs` | The workflow, its retry and timeout policy, and the approval signal |
 | `src/DurableAgentRuns/AgentActivities.cs` | The model call and an apply step keyed by operation ID |
 | `src/DurableAgentRuns/Program.cs` | A runnable demo with a stand-in chat client |
-| `tests/DurableAgentRuns.Tests` | The four behavior tests |
+| `tests/DurableAgentRuns.Tests` | The six behavior tests |
 
 ## Requirements
 

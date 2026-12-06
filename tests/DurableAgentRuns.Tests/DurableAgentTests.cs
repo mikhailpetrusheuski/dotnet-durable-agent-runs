@@ -68,7 +68,7 @@ public sealed class DurableAgentTests(TemporalServer server) : IClassFixture<Tem
     }
 
     [Fact]
-    public async Task In_flight_model_call_runs_again_after_worker_crash()
+    public async Task In_flight_model_call_runs_again_after_worker_shutdown()
     {
         string queue = $"q-{Guid.NewGuid():N}";
         var chat = new ScriptedChatClient(async attempt =>

@@ -16,7 +16,8 @@ public sealed record AgentJob(
     string Repository,
     string Prompt,
     string OperationId,
-    ModelCallLimits Limits);
+    ModelCallLimits Limits,
+    TimeSpan? ApplyTimeout = null);
 
 [Workflow]
 public sealed class RepositoryAgentWorkflow
@@ -48,7 +49,7 @@ public sealed class RepositoryAgentWorkflow
 
         return await Workflow.ExecuteActivityAsync(
             (AgentActivities activities) => activities.ApplyChangeAsync(job.OperationId, plan),
-            new ActivityOptions { StartToCloseTimeout = TimeSpan.FromMinutes(1) });
+            new ActivityOptions { StartToCloseTimeout = job.ApplyTimeout ?? TimeSpan.FromMinutes(1) });
     }
 
     [WorkflowSignal]
