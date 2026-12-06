@@ -8,6 +8,8 @@ A small .NET 10 sample that runs an LLM call as a Temporal activity inside a dur
 
 Read the write-up: [Temporal Makes .NET Agent Runs Survive Process Restarts](https://medium.com/@mikhail.petrusheuski/temporal-makes-net-agent-runs-survive-process-restarts-880fa1acdb64).
 
+Follow-up with the evaluation: [The Workflow Completed. The Write Happened Twice, Once, or Never](https://medium.com/techflows/the-workflow-completed-the-write-happened-twice-once-or-never-c5d74ec8020f).
+
 ## What the tests check
 
 The tests run against a local Temporal server, which the SDK downloads on first use, with a scripted `IChatClient` that counts calls.
