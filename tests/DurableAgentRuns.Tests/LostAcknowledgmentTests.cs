@@ -87,7 +87,10 @@ public sealed class LostAcknowledgmentTests(TemporalServer server) : IClassFixtu
         }
     }
 
-    /// <summary>A file-backed stand-in for a durable destination.</summary>
+    /// <summary>
+    /// A file-backed stand-in for a durable destination. The claim and the write are separate steps,
+    /// so it is not crash-safe: see eval/LostAckEval for what a kill between them does.
+    /// </summary>
     private sealed class FileChangeLog(string directory, bool idempotent) : IChangeLog
     {
         public Task<string> ApplyOnceAsync(string operationId, string plan)

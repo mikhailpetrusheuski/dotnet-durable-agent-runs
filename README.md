@@ -23,6 +23,36 @@ The tests run against a local Temporal server, which the SDK downloads on first 
 
 The last two use a file-backed change log, so each worker has its own store object over the same files. It stands in for a durable destination and is not a database. The first worker stops polling while its activity stays stuck; no process is killed.
 
+## Evaluation: twice, once, or never
+
+```bash
+dotnet run --project eval/LostAckEval -c Release -- 20
+```
+
+Three destinations: `no-key` (control, writes on every call), `claim-then-write` (records the operation ID, then writes, as two steps) and `one-transaction` (ID and effect in one SQLite transaction). Four failures of the first worker, which runs as a separate process: graceful shutdown after the write, a silent hang after the write, `Process.Kill` after the write, and `Process.Kill` between recording the ID and writing. A replacement worker finishes each run.
+
+20 runs per combination (240 in total), Temporalio 1.22.0, .NET 10, Temporal CLI 1.10.1 (Server 1.32.2), Windows. Every run made two attempts and the workflow completed.
+
+```text
+destination       failure                effects  retry cause
+no-key            shutdown-after-commit  2        reported failure
+no-key            silent-after-commit    2        timeout
+no-key            kill-after-commit      2        timeout
+no-key            kill-mid-write         1        timeout
+
+claim-then-write  shutdown-after-commit  1        reported failure
+claim-then-write  silent-after-commit    1        timeout
+claim-then-write  kill-after-commit      1        timeout
+claim-then-write  kill-mid-write         0        timeout
+
+one-transaction   shutdown-after-commit  1        reported failure
+one-transaction   silent-after-commit    1        timeout
+one-transaction   kill-after-commit      1        timeout
+one-transaction   kill-mid-write         1        timeout
+```
+
+The fault points are deterministic. The repeats show the harness is stable, not how often these faults happen. The `Retry_after_commit_without_acknowledgment` test uses the claim-then-write pattern and does not cover a crash between its two steps.
+
 ## Files
 
 | File | Purpose |
@@ -31,6 +61,7 @@ The last two use a file-backed change log, so each worker has its own store obje
 | `src/DurableAgentRuns/AgentActivities.cs` | The model call and an apply step keyed by operation ID |
 | `src/DurableAgentRuns/Program.cs` | A runnable demo with a stand-in chat client |
 | `tests/DurableAgentRuns.Tests` | The six behavior tests |
+| `eval/LostAckEval` | The failure matrix with a separate, killable worker process |
 
 ## Requirements
 
